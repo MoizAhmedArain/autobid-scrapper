@@ -16,6 +16,8 @@ PriceData.pk -> Python Scraper -> Validation -> MongoDB Atlas (cars, price_histo
 .github/workflows/
   daily-scraper.yml   # Daily UTC cron + manual workflow_dispatch
 api/
+  index.py            # Vercel ASGI entrypoint exporting backend.main:app
+backend/
   config.py           # CORS and API settings
   dependencies.py     # MongoDB FastAPI lifecycle & DI
   main.py             # FastAPI app, CORS middleware, centralized error handlers
@@ -45,7 +47,7 @@ vercel.json           # Vercel Python ASGI routing configuration
 2. Configure environment variables in `.env` (see `.env.example`).
 3. Start the FastAPI server:
    ```bash
-   uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+   uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
    ```
 4. Run all tests:
    ```bash

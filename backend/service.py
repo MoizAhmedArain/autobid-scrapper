@@ -11,7 +11,7 @@ from pymongo.errors import PyMongoError
 
 from db.exceptions import DatabaseConnectionError, DatabaseError
 from db.repository import CARS_COLLECTION
-from api.schemas import CarOut, PaginationMeta
+from backend.schemas import CarOut, PaginationMeta
 
 SortOption = Literal["price_asc", "price_desc", "brand_asc"]
 

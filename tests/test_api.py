@@ -10,8 +10,8 @@ from fastapi.testclient import TestClient
 from pymongo import DESCENDING
 from pymongo.errors import PyMongoError
 
-from api.dependencies import get_database
-from api.main import create_app
+from backend.dependencies import get_database
+from backend.main import create_app
 from db.repository import CARS_COLLECTION
 
 
@@ -159,8 +159,8 @@ def client_with_db():
     def _factory(mock_db: Any, cors_origins: str = "http://localhost:5173") -> TestClient:
         with (
             patch.dict("os.environ", {"CORS_ORIGINS": cors_origins}),
-            patch("api.main.init_mongo_state"),
-            patch("api.main.close_mongo_state"),
+            patch("backend.main.init_mongo_state"),
+            patch("backend.main.close_mongo_state"),
         ):
             app = create_app()
             app.dependency_overrides[get_database] = lambda: mock_db

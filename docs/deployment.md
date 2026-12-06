@@ -1,13 +1,13 @@
 # Deployment Guide
 
 ## 1. Hosting Evaluation: Vercel vs. Dedicated Python Hosting
-- **Vercel (`vercel.json` included):**
-  - **Compatibility:** Vercel's Python runtime supports FastAPI ASGI applications (`api/main.py`) via `vercel.json` rewrites.
+- **Vercel (`vercel.json` + `api/index.py`):**
+  - **Compatibility:** Vercel's `@vercel/python` runtime runs `api/index.py` (which exports `app` from `backend.main`) and routes `/(.*)` to it via `vercel.json`. All backend modules live in `backend/` so Vercel does not treat helper modules as separate serverless functions.
   - **Considerations:** Vercel runs FastAPI as serverless functions (cold starts on idle, and MongoDB Atlas SRV connections must be opened per cold instance).
 - **Alternative (Render / Railway / Fly.io):**
   - Recommended if you want a persistent Uvicorn process with warm MongoDB connection pooling and zero cold-start latency:
     ```bash
-    uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     ```
 
 ## 2. Required Backend Environment Variables

@@ -6,14 +6,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse
 from pymongo.database import Database
 
-from api.dependencies import get_database
-from api.schemas import (
+from backend.dependencies import get_database
+from backend.schemas import (
     BrandListResponse,
     CarDetailResponse,
     CarListResponse,
     HealthResponse,
 )
-from api.service import (
+from backend.service import (
     SortOption,
     check_database_health,
     get_car_by_id,

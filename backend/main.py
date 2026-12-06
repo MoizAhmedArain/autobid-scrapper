@@ -9,15 +9,15 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from api.config import (
+from backend.config import (
     APP_DESCRIPTION,
     APP_TITLE,
     APP_VERSION,
     load_api_settings,
 )
-from api.dependencies import close_mongo_state, init_mongo_state
-from api.routes import router as api_router
-from api.schemas import ErrorResponse
+from backend.dependencies import close_mongo_state, init_mongo_state
+from backend.routes import router as api_router
+from backend.schemas import ErrorResponse
 from db.exceptions import DatabaseConfigError, DatabaseConnectionError, DatabaseError
 
 logger = logging.getLogger(__name__)

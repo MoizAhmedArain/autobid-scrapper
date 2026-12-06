@@ -5,7 +5,7 @@ The FastAPI backend reads verified **New Car Prices in Pakistan 2026** records d
 
 ## Local Startup
 ```bash
-uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Interactive OpenAPI docs:
