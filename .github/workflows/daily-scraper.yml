@@ -1,0 +1,39 @@
+name: Daily New Car Prices Scraper
+
+on:
+  schedule:
+    # Runs once daily at 02:00 UTC (07:00 PKT).
+    # Note: GitHub Actions scheduled jobs may start later than the requested UTC time during peak load.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: daily-car-prices-scraper
+  cancel-in-progress: false
+
+jobs:
+  scrape-and-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run scraper and sync to MongoDB Atlas
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGODB_DATABASE: ${{ secrets.MONGODB_DATABASE }}
+        run: |
+          python -m db.sync_pipeline

@@ -2,47 +2,57 @@
 
 Automated web scraping and REST API system for tracking **New Car Prices in Pakistan 2026** from [PriceData.pk](https://www.pricedata.pk/automotive/car-prices-in-pakistan).
 
-## Phase 1: Source Inspection & Scraper
+## Architecture (Phases 1 & 2)
 
-### Source Inspection Findings
-- **Target Section:** `New Car Prices in Pakistan 2026` (`<h2 id="new-cars">` / `<caption class="sr-only">New Car Prices in Pakistan 2026</caption>`)
-- **Rendering:** Static server-rendered HTML (no JavaScript rendering or pagination required).
-- **Tables on Page:** 2 tables exist on the page (`New Car Prices in Pakistan 2026` and `Used Car Prices in Pakistan`). The scraper strictly isolates and extracts only the `New Car Prices in Pakistan 2026` table.
-- **Columns:** `Brand`, `Model`, `Engine`, `Transmission`, `Price`, `Segment` (15 records).
-
-### Project Structure (Phase 1)
 ```text
+PriceData.pk -> Python Scraper -> Validation -> MongoDB Atlas (cars, price_history, scrape_runs)
+                                                  ^
+                                        GitHub Actions (Daily UTC)
+```
+
+### Project Structure
+```text
+.github/workflows/
+  daily-scraper.yml   # Daily UTC cron + manual workflow_dispatch
+db/
+  config.py           # Environment-based MongoDB Atlas configuration
+  connection.py       # MongoClient lifecycle & ping verification
+  exceptions.py       # Database exception hierarchy
+  repository.py       # Index creation, safe upserts, price_history, scrape_runs
+  migrate_initial.py  # Initial Phase 1 JSON -> MongoDB import CLI
+  sync_pipeline.py    # End-to-end scraper -> MongoDB sync CLI
+docs/
+  database-setup.md
+  github-actions-setup.md
 scraper/
-  __init__.py
-  config.py       # URL, section title, expected headers, HTTP retry/timeout settings
-  exceptions.py   # Custom scraper exceptions
-  fetcher.py      # HTTP client with timeout, retries, and empty-body checks
-  parser.py       # BeautifulSoup parser targeting only New Car Prices 2026
-  normalizer.py   # Whitespace cleanup, PKR integer parsing, deterministic car_id
-  validator.py    # Required-field validation and duplicate removal
-  exporter.py     # JSON payload builder and file writer
-  pipeline.py     # Orchestration and CLI entry point
+  config.py, exceptions.py, fetcher.py, parser.py, normalizer.py, validator.py, exporter.py, pipeline.py
 tests/
-  conftest.py
-  test_fetcher.py
-  test_parser.py
-  test_normalizer.py
-  test_validator.py
-  test_pipeline.py
+  test_fetcher.py, test_parser.py, test_normalizer.py, test_validator.py, test_pipeline.py
+  test_db_connection.py, test_db_repository.py, test_sync_and_migration.py, test_github_workflow.py
 ```
 
-### Setup & Usage
-Install dependencies:
-```bash
-python -m pip install -r requirements.txt
-```
+## Setup & Usage
 
-Run the scraper:
-```bash
-python -m scraper.pipeline --output output/new_car_prices_2026.json
-```
+1. Install dependencies:
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+2. Configure environment variables in `.env` (see `.env.example`).
+3. Run Phase 1 scraper (JSON output):
+   ```bash
+   python -m scraper.pipeline --output output/new_car_prices_2026.json
+   ```
+4. Run initial JSON-to-MongoDB migration:
+   ```bash
+   python -m db.migrate_initial --input output/new_car_prices_2026.json
+   ```
+5. Run live scraper-to-MongoDB sync:
+   ```bash
+   python -m db.sync_pipeline
+   ```
+6. Run tests:
+   ```bash
+   python -m pytest -v
+   ```
 
-Run tests:
-```bash
-python -m pytest -v
-```
+For detailed cloud setup instructions, see [docs/database-setup.md](docs/database-setup.md) and [docs/github-actions-setup.md](docs/github-actions-setup.md).
